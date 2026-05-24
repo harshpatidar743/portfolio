@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Box, Clapperboard, Scissors } from 'lucide-react'
+import { Box, Clapperboard, Eye, Scissors, X } from 'lucide-react'
 import Navbar from '@/components/layout/Navbar'
 import { supabase } from '@/lib/supabase'
 import { useState } from 'react'
@@ -13,6 +13,7 @@ export default function Home() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [sent, setSent] = useState(false)
   const [sending, setSending] = useState(false)
+  const [selected, setSelected] = useState<Project | null>(null)
 
   useEffect(() => {
     supabase
@@ -124,16 +125,37 @@ export default function Home() {
                 <motion.div key={p.id}
                   initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: i * 0.1 }} viewport={{ once: true }}
-                  className="panel project-card group relative cursor-pointer">
-                  <div className="aspect-video bg-[#1a1a1a] overflow-hidden">
-                    {p.thumbnail_url && (
+                  onClick={() => setSelected(p)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setSelected(p)
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  className="panel project-card work-card group cursor-pointer">
+                  <div className="work-card-media">
+                    {p.thumbnail_url ? (
                       <img src={p.thumbnail_url} alt={p.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#555]">
+                        <Clapperboard size={48} strokeWidth={1.6} />
+                      </div>
                     )}
+                    <div className="work-card-overlay">
+                      <span className="work-card-action"><Eye size={16} /> View Project</span>
+                    </div>
                   </div>
-                  <div className="p-5">
+                  <div className="work-card-body">
                     <p className="text-xs tracking-widest uppercase mb-1" style={{ color: 'var(--accent)' }}>{p.category}</p>
-                    <h3 className="font-bold text-lg">{p.title}</h3>
+                    <h3 className="work-card-title">{p.title}</h3>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {p.software_used?.slice(0, 3).map(s => (
+                        <span key={s} className="text-xs px-2.5 py-1 rounded-full bg-[#1a1a1a] text-[#8f8f8f] border border-[#222]">{s}</span>
+                      ))}
+                    </div>
                   </div>
                 </motion.div>
               ))}
@@ -184,6 +206,53 @@ export default function Home() {
       <footer className="py-8 px-6 border-t border-[#1a1a1a] text-center text-[#555] text-sm">
         <p>© 2026 Harsh Patidar. All rights reserved.</p>
       </footer>
+
+      {/* PROJECT MODAL */}
+      {selected && (
+        <div className="modal-backdrop"
+          onClick={() => setSelected(null)}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="panel project-modal"
+            onClick={e => e.stopPropagation()}>
+            {selected.video_url && (
+              <div className="project-modal-media">
+                <iframe src={selected.video_url} title={selected.title} allowFullScreen />
+              </div>
+            )}
+
+            <div className="project-modal-body">
+              <div className="flex items-start justify-between gap-5 mb-5">
+                <div>
+                  <p className="text-xs tracking-widest uppercase mb-2" style={{ color: 'var(--accent)' }}>{selected.category}</p>
+                  <h2 className="text-3xl font-black leading-tight">{selected.title}</h2>
+                </div>
+                <button onClick={() => setSelected(null)}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#333] text-[#aaa] transition-colors hover:border-[var(--accent)] hover:text-white"
+                  aria-label="Close project modal">
+                  <X size={18} />
+                </button>
+              </div>
+
+              {selected.description && (
+                <p className="text-[#888] leading-relaxed mb-6">{selected.description}</p>
+              )}
+
+              {selected.software_used?.length > 0 && (
+                <>
+                  <p className="text-xs tracking-widest uppercase mb-3 text-[#555]">Software Used</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selected.software_used.map(s => (
+                      <span key={s} className="software-chip">{s}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      )}
     </main>
   )
 }
