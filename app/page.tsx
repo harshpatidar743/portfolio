@@ -182,7 +182,7 @@ export default function Home() {
 
       {/* FOOTER */}
       <footer className="py-8 px-6 border-t border-[#1a1a1a] text-center text-[#555] text-sm">
-        <p>© 2026 Samarth Patidar. All rights reserved.</p>
+        <p>© 2026 Harsh Patidar. All rights reserved.</p>
       </footer>
     </main>
   )
