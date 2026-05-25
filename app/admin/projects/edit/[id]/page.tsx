@@ -14,15 +14,18 @@ export default function EditProject() {
   const [fetching, setFetching] = useState(true)
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
   const [thumbnailPreview, setThumbnailPreview] = useState('')
+  const [modelFile, setModelFile] = useState<File | null>(null)
   const [form, setForm] = useState({
     title: '',
-    category: 'animation',
+    category: [] as string[],
     description: '',
     video_url: '',
     software_used: [] as string[],
     featured: false,
     order_index: 0,
     thumbnail_url: '',
+    model_url: '',
+    model_type: '',
   })
 
   useEffect(() => {
@@ -62,6 +65,8 @@ export default function EditProject() {
 
     try {
       let thumbnail_url = form.thumbnail_url
+      let model_url = form.model_url || ''
+      let model_type = form.model_type || ''
 
       if (thumbnailFile) {
         const ext = thumbnailFile.name.split('.').pop()
@@ -76,8 +81,22 @@ export default function EditProject() {
         thumbnail_url = urlData.publicUrl
       }
 
+      if (modelFile) {
+        const ext = modelFile.name.split('.').pop()?.toLowerCase() || ''
+        model_type = ext
+        const fileName = `${Date.now()}_model.${ext}`
+        const { error: uploadError } = await supabase.storage
+          .from('models')
+          .upload(fileName, modelFile)
+        if (uploadError) throw uploadError
+        const { data: urlData } = supabase.storage
+          .from('models')
+          .getPublicUrl(fileName)
+        model_url = urlData.publicUrl
+      }
+
       const { error } = await supabase.from('projects')
-        .update({ ...form, thumbnail_url })
+        .update({ ...form, thumbnail_url, model_url, model_type })
         .eq('id', id)
 
       if (error) throw error
@@ -133,6 +152,24 @@ export default function EditProject() {
             </label>
           </div>
 
+          {/* 3D Model Upload */}
+          <div className="form-section">
+            <label className="form-label">3D Model File</label>
+            <label className="cursor-pointer block">
+              <input type="file" accept=".fbx,.glb,.gltf" onChange={e => setModelFile(e.target.files?.[0] || null)} className="hidden" />
+              <div className="upload-zone">
+                <Upload size={32} />
+                <p className="mt-3 text-sm font-bold tracking-wider uppercase">
+                  {modelFile ? modelFile.name : (form.model_url ? 'Click to replace 3D model' : 'Click to upload 3D model')}
+                </p>
+                <p className="text-xs mt-1">.FBX, .GLB, .GLTF</p>
+                {form.model_url && !modelFile && (
+                  <p className="text-xs mt-2 text-[var(--accent)] break-all">Current: {form.model_url.split('/').pop()}</p>
+                )}
+              </div>
+            </label>
+          </div>
+
           {/* Title */}
           <div className="form-section">
             <label className="form-label">Project Title *</label>
@@ -146,8 +183,11 @@ export default function EditProject() {
             <label className="form-label">Category *</label>
             <div className="choice-group">
               {CATEGORIES.map(cat => (
-                <button key={cat} type="button" onClick={() => setForm({ ...form, category: cat })}
-                  className={`choice-button uppercase tracking-widest ${form.category === cat ? 'is-active' : ''}`}>
+                <button key={cat} type="button" onClick={() => setForm(prev => ({
+                  ...prev,
+                  category: prev.category?.includes(cat) ? prev.category.filter(x => x !== cat) : [...(prev.category || []), cat]
+                }))}
+                  className={`choice-button uppercase tracking-widest ${form.category?.includes(cat) ? 'is-active' : ''}`}>
                   {cat}
                 </button>
               ))}

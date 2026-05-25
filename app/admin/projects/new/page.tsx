@@ -19,9 +19,10 @@ export default function NewProject() {
   const [loading, setLoading] = useState(false)
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
   const [thumbnailPreview, setThumbnailPreview] = useState('')
+  const [modelFile, setModelFile] = useState<File | null>(null)
   const [form, setForm] = useState({
     title: '',
-    category: 'animation',
+    category: [] as string[],
     description: '',
     video_url: '',
     software_used: [] as string[],
@@ -51,6 +52,8 @@ export default function NewProject() {
 
     try {
       let thumbnail_url = ''
+      let model_url = ''
+      let model_type = ''
 
       // Upload thumbnail to Supabase Storage
       if (thumbnailFile) {
@@ -69,10 +72,29 @@ export default function NewProject() {
         thumbnail_url = urlData.publicUrl
       }
 
+      // Upload 3D model to Supabase Storage
+      if (modelFile) {
+        const ext = modelFile.name.split('.').pop()?.toLowerCase() || ''
+        model_type = ext
+        const fileName = `${Date.now()}_model.${ext}`
+        const { error: uploadError } = await supabase.storage
+          .from('models')
+          .upload(fileName, modelFile)
+
+        if (uploadError) throw uploadError
+
+        const { data: urlData } = supabase.storage
+          .from('models')
+          .getPublicUrl(fileName)
+
+        model_url = urlData.publicUrl
+      }
+
       // Insert project into DB
       const { error } = await supabase.from('projects').insert([{
         ...form,
         thumbnail_url,
+        ...(model_url ? { model_url, model_type } : {})
       }])
 
       if (error) throw error
@@ -124,6 +146,21 @@ export default function NewProject() {
             </label>
           </div>
 
+          {/* 3D Model Upload */}
+          <div className="form-section">
+            <label className="form-label">3D Model File (Optional)</label>
+            <label className="cursor-pointer block">
+              <input type="file" accept=".fbx,.glb,.gltf" onChange={e => setModelFile(e.target.files?.[0] || null)} className="hidden" />
+              <div className="upload-zone">
+                <Upload size={32} />
+                <p className="mt-3 text-sm font-bold tracking-wider uppercase">
+                  {modelFile ? modelFile.name : 'Click to upload 3D model'}
+                </p>
+                <p className="text-xs mt-1">.FBX, .GLB, .GLTF</p>
+              </div>
+            </label>
+          </div>
+
           {/* Title */}
           <div className="form-section">
             <label className="form-label">Project Title *</label>
@@ -138,8 +175,11 @@ export default function NewProject() {
             <label className="form-label">Category *</label>
             <div className="choice-group">
               {CATEGORIES.map(cat => (
-                <button key={cat} type="button" onClick={() => setForm({ ...form, category: cat })}
-                  className={`choice-button uppercase tracking-widest ${form.category === cat ? 'is-active' : ''}`}>
+                <button key={cat} type="button" onClick={() => setForm(prev => ({
+                  ...prev,
+                  category: prev.category.includes(cat) ? prev.category.filter(x => x !== cat) : [...prev.category, cat]
+                }))}
+                  className={`choice-button uppercase tracking-widest ${form.category.includes(cat) ? 'is-active' : ''}`}>
                   {cat}
                 </button>
               ))}

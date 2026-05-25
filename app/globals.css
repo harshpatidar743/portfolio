@@ -430,6 +430,77 @@ a {
   height: 100%;
 }
 
+.model-media {
+  min-height: 30rem;
+}
+
+.media-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: #090909;
+}
+
+.media-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #333333;
+  border-radius: var(--radius);
+  color: #888888;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.media-tab.is-active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(255, 107, 0, 0.08);
+}
+
+.model-viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 30rem;
+  background: #050505;
+}
+
+.model-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.model-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.model-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #888888;
+  background: rgba(0, 0, 0, 0.4);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
 .project-modal-body {
   padding: clamp(1.4rem, 4vw, 2rem);
 }
@@ -666,6 +737,15 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.upload-file-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
 }
 
 .upload-overlay {

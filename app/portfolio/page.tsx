@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Clapperboard, Eye, Film, X } from 'lucide-react'
 import Navbar from '@/components/layout/Navbar'
+import ProjectModal from '@/components/ProjectModal'
 import { supabase } from '@/lib/supabase'
 import { Project } from '@/types'
 
@@ -28,7 +29,7 @@ export default function Portfolio() {
 
   const filter = (cat: string) => {
     setActive(cat)
-    setFiltered(cat === 'all' ? projects : projects.filter(p => p.category === cat))
+    setFiltered(cat === 'all' ? projects : projects.filter(p => p.category?.includes(cat)))
   }
 
   return (
@@ -108,7 +109,7 @@ export default function Portfolio() {
                     </div>
                   </div>
                   <div className="work-card-body">
-                    <p className="text-xs tracking-widest uppercase mb-1" style={{ color: 'var(--accent)' }}>{p.category}</p>
+                    <p className="text-xs tracking-widest uppercase mb-1" style={{ color: 'var(--accent)' }}>{p.category?.join(', ')}</p>
                     <h3 className="work-card-title">{p.title}</h3>
                     <div className="flex flex-wrap gap-2 mt-3">
                       {p.software_used?.slice(0, 3).map(s => (
@@ -125,45 +126,7 @@ export default function Portfolio() {
 
       {/* Modal */}
       {selected && (
-        <div className="modal-backdrop"
-          onClick={() => setSelected(null)}>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="panel project-modal"
-            onClick={e => e.stopPropagation()}>
-
-            {/* Video */}
-            {selected.video_url && (
-              <div className="project-modal-media">
-                <iframe src={selected.video_url} title={selected.title} allowFullScreen />
-              </div>
-            )}
-
-            {/* Info */}
-            <div className="project-modal-body">
-              <div className="flex items-start justify-between gap-5 mb-5">
-                <div>
-                  <p className="text-xs tracking-widest uppercase mb-2" style={{ color: 'var(--accent)' }}>{selected.category}</p>
-                  <h2 className="text-3xl font-black leading-tight">{selected.title}</h2>
-                </div>
-                <button onClick={() => setSelected(null)}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#333] text-[#aaa] transition-colors hover:border-[var(--accent)] hover:text-white"
-                  aria-label="Close project modal">
-                  <X size={18} />
-                </button>
-              </div>
-              <p className="text-[#888] leading-relaxed mb-6">{selected.description}</p>
-
-              <p className="text-xs tracking-widest uppercase mb-3 text-[#555]">Software Used</p>
-              <div className="flex flex-wrap gap-2 mb-8">
-                {selected.software_used?.map(s => (
-                  <span key={s} className="software-chip">{s}</span>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </div>
+        <ProjectModal project={selected} onClose={() => setSelected(null)} />
       )}
     </main>
   )

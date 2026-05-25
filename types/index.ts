@@ -1,10 +1,12 @@
 export interface Project {
   id: string
   title: string
-  category: 'animation' | '3d' | 'vfx' | 'motion' | 'graphics'
+  category: string[]
   description: string
   thumbnail_url: string
   video_url: string
+  model_url?: string
+  model_type?: 'glb' | 'gltf' | 'fbx' | string
   software_used: string[]
   featured: boolean
   order_index: number

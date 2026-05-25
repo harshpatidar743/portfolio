@@ -137,7 +137,7 @@ export default function Dashboard() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <h3 className="font-black truncate">{p.title}</h3>
-                      <p className="text-xs text-[#666] uppercase tracking-wider">{p.category}</p>
+                      <p className="text-xs text-[#666] uppercase tracking-wider">{p.category?.join(', ')}</p>
                     </div>
 
                     {/* Actions */}
