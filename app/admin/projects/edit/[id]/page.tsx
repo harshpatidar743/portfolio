@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { useRouter, useParams } from 'next/navigation'
 import { ArrowLeft, Upload } from 'lucide-react'
 
-const CATEGORIES = ['animation', '3d', 'vfx', 'motion', 'graphics']
+const CATEGORIES = ['animation', '3d', 'vfx', 'motion graphics', 'graphics']
 const SOFTWARE_LIST = ['Photoshop', 'Premiere Pro', 'After Effects', 'Maya', 'Blender', 'ZBrush', 'Substance 3D', 'Nuke', 'Silhouette', 'Rotoartist']
 
 export default function EditProject() {

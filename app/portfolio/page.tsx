@@ -7,7 +7,7 @@ import ProjectModal from '@/components/ProjectModal'
 import { supabase } from '@/lib/supabase'
 import { Project } from '@/types'
 
-const CATEGORIES = ['all', 'animation', '3d', 'vfx', 'motion', 'graphics']
+const CATEGORIES = ['all', 'animation', '3d', 'vfx', 'motion graphics', 'graphics']
 
 export default function Portfolio() {
   const [projects, setProjects] = useState<Project[]>([])
